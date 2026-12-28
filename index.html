@@ -56,6 +56,48 @@ html, body {
 @keyframes kenBurnsSlow { from { transform: scale(1.03) translate3d(-1%, 0.8%, 0); } to { transform: scale(1.10) translate3d(1.2%, -1.2%, 0); } }
 @keyframes kenBurnsWarm { from { transform: scale(1.02) translate3d(0.8%, 1%, 0); } to { transform: scale(1.08) translate3d(-0.8%, -1.5%, 0); } }
 
+/* PART 1 twist dramatic pulse */
+.twist-reveal {
+  animation: twistPulse 1.3s var(--ease-cinema) both;
+}
+@keyframes twistPulse {
+  0% { filter: brightness(1.35) contrast(1.08); transform: scale(1.07); }
+  55% { filter: brightness(0.82) contrast(1.12); transform: scale(1.03); }
+  100% { filter: brightness(1) contrast(1); transform: scale(1.02); }
+}
+
+/* PART 4 camera pan: starts focused on their matching sandals, glides smoothly up to the glowing house doorway */
+.scene.active .scene-img.pan-from-shoes {
+  animation: panShoesToHouse 7.5s var(--ease-cinema) forwards;
+}
+@keyframes panShoesToHouse {
+  0%   { transform: scale(1.58) translate3d(8%, -26%, 0); transform-origin: 42% 84%; }
+  28%  { transform: scale(1.54) translate3d(6%, -22%, 0); transform-origin: 42% 84%; }
+  100% { transform: scale(1.02) translate3d(0%, 0%, 0); transform-origin: 50% 50%; }
+}
+
+/* Full warm golden light fill for the finale */
+.finale-light {
+  position: absolute; inset: 0; pointer-events: none; z-index: 13; opacity: 0;
+  background: radial-gradient(circle at 64% 58%, rgba(255, 244, 210, 0.96) 0%, rgba(244, 198, 114, 0.88) 42%, rgba(226, 165, 86, 0.92) 100%);
+  transition: opacity 2.0s var(--ease-cinema);
+}
+.finale-light.active { opacity: 1; }
+
+/* Echo ghost overlay connecting grandmother -> young Iaso & adult Iaso -> Teichos */
+.echo-img {
+  position: absolute; inset: -4%; width: 108%; height: 108%;
+  object-fit: cover; object-position: center;
+  opacity: 0; pointer-events: none; z-index: 3;
+  transition: opacity 1.3s var(--ease-cinema);
+  filter: sepia(0.28) brightness(0.95);
+}
+.echo-img.show { opacity: 0.42; }
+
+.hud-audio-group { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.hud-audio-group button { min-width: 44px; padding: 0 11px; font-size: 12px; }
+.btn-back-edit { min-height: 44px; padding: 0 14px; font-size: 12.5px; }
+
 .vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,17,25,0.46) 0%, rgba(11,17,25,0.06) 28%, rgba(11,17,25,0.14) 52%, rgba(11,17,25,0.92) 100%); }
 .sun-wash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 56%, rgba(255,224,150,0.86) 0%, rgba(235,170,82,0.40) 38%, transparent 74%); transition: opacity 1.1s var(--ease-cinema); }
 .sun-wash.glow { opacity: 1; }
@@ -197,7 +239,10 @@ html, body {
     <div class="hud-top">
       <button type="button" id="btnChapters" aria-label="챕터 목록">목차</button>
       <div class="progress-dots" id="dots" aria-label="진행 단계"></div>
-      <button type="button" id="btnAudio" aria-label="소리 켜고 끄기">소리 켬</button>
+      <div class="hud-audio-group">
+        <button type="button" id="btnAudioPlay" aria-label="배경음악 재생 또는 일시정지">재생 중</button>
+        <button type="button" id="btnAudioMute" aria-label="음소거 켜기 또는 끄기">소리 켬</button>
+      </div>
     </div>
 
     <!-- 0: COVER -->
@@ -317,15 +362,16 @@ html, body {
       </div>
     </section>
 
-    <!-- 8: MEETING 2 (GIVING SANDALS) -->
+    <!-- 8: MEETING 2 (GIVING SANDALS — visually echoing grandmother fitting child Iaso's sandals) -->
     <section class="scene" data-scene="8">
-      <img class="scene-img drift-warm" src="part3b.png" alt="맨발의 테이코스에게 직접 만든 신발을 건네는 이아소">
+      <img class="scene-img drift-warm" id="imgP3b" src="part3b.png" alt="맨발의 테이코스에게 직접 만든 신발을 건네는 이아소">
+      <img class="echo-img" id="iasoEchoImg" src="iaso2.png" alt="어린 이아소와 할머니의 기억">
       <div class="sun-wash" id="iasoWash"></div>
       <div class="vignette"></div>
       <div class="panel">
-        <span class="chapter-tag">만남 2 · 받은 사랑을 다시 건네다</span>
+        <span class="chapter-tag">만남 2 · 세대를 넘어 이어지는 손길</span>
         <div class="narration" id="textP3b">이아소는 그의 발 모양과 상처, 앞으로 걸어갈 길을 생각하며<br>오직 테이코스만을 위한 신발을 만든다.</div>
-        <div class="narration sub" id="subP3b">그 신발은 단순한 물건이 아니다.<br>오래전 자신이 받았던 것과 같은 온기다.</div>
+        <div class="narration sub" id="subP3b">오래전 할머니가 어린 자신에게 건넸던 바로 그 손길이,<br>이제 테이코스의 발걸음 위에 포개어진다.</div>
         <button type="button" class="btn-primary" id="btnReceiveShoes">신발 건네받기</button>
         <button type="button" class="btn-primary hidden" id="btnP3bNext">각자의 자리에서 살아가기</button>
       </div>
@@ -355,14 +401,15 @@ html, body {
       </div>
     </section>
 
-    <!-- 11: PART 4 TOGETHER -->
+    <!-- 11: PART 4 TOGETHER (camera pans from matching sandals up to glowing open door) -->
     <section class="scene" data-scene="11">
-      <img class="scene-img drift-warm" src="part4_together.png" alt="각자 신발을 신고 함께 집 문을 여는 테이코스와 이아소">
+      <img class="scene-img pan-from-shoes" id="imgP4" src="part4_together.png" alt="각자 신발을 신고 함께 집 문을 여는 테이코스와 이아소">
       <div class="sun-wash" id="doorWash"></div>
+      <div class="finale-light" id="finaleLight"></div>
       <div class="vignette"></div>
       <div class="panel" style="align-items:center; text-align:center;">
         <span class="chapter-tag">PART 4 · 함께 들어가는 집</span>
-        <div class="narration" id="textP4">처음의 거대한 벽과 같은 벽돌로 지은 집.<br>이제 두 사람은 각자의 신발을 신고 같은 문 앞에 선다.</div>
+        <div class="narration" id="textP4">두 사람은 각자의 신발을 신고,<br>스스로 쌓아 올린 집의 문 앞에 나란히 선다.</div>
         <button type="button" class="key-circle" id="btnOpenDoor" aria-label="함께 문 열기">🗝️</button>
         <div class="hint-chip" id="hintP4" style="align-self:center;">열쇠로 함께 문을 열어 보세요</div>
         <button type="button" class="btn-primary hidden" id="btnP4Next">마지막 메시지 보기</button>
@@ -381,12 +428,14 @@ html, body {
 그렇게 이어진 사랑이 마침내 하나의 집을 완성한다.</div>
           <div class="epilogue-final">LIFE. 삶은 누군가 열어주는 문이 아니라, 내가 만들어 가는 공간이다.</div>
 
-          <div class="epilogue-quote-box">당신에게 이아소의 신발 같은 존재가 있다면 떠올려 보세요.
-없다면, 당신 스스로에게 그 신발이 되어 주세요.
+          <div class="epilogue-quote-box">때로는 한 걸음조차 내딛기 어려운 날이 있습니다.
+그래도 괜찮습니다.
 
-삶은 아무것도 하지 않으면 아무 일도 일어나지 않습니다.
-테이코스와 이아소처럼, 스스로의 손으로 삶을 만들어 나가세요.
-지금은 힘들어도, 당신 역시 따뜻한 집에 도착하게 될 테니까요.</div>
+언젠가 당신에게도
+다시 걸어갈 수 있는 신발 한 켤레가 찾아오기를.
+
+그리고 당신 역시
+누군가에게 그런 신발이 되어주기를.</div>
 
           <label class="reflect-label" for="letterInput">당신에게 ‘신발’의 역할을 해 주는 존재가 있다면 그에게 편지를 써 보세요.
 없다면, 스스로에게 그 신발이 되어 주겠다고 편지를 써 보세요.</label>
@@ -410,7 +459,10 @@ html, body {
         </div>
         <img id="previewImg" alt="저장할 편지 카드 미리보기" style="width:100%; border-radius:12px; border:1px solid rgba(246,239,226,0.2); display:block;">
         <p style="font-size:12px; color:#e6dac4; text-align:center; line-height:1.45;">아래 버튼을 눌러 <b>‘이미지 저장’</b>을 고르거나,<br>위 이미지를 <b>꾹 눌러 사진앨범에 저장</b>할 수 있어요!</p>
-        <a id="downloadLink" download="LIFE-my-letter.png" class="btn-primary" style="text-decoration:none;">사진앨범에 저장하기</a>
+        <div class="btn-row">
+          <button type="button" class="btn-ghost btn-back-edit" id="btnEditLetter">내용 수정하기</button>
+          <a id="downloadLink" download="LIFE-my-letter.png" class="btn-primary" style="text-decoration:none; font-size:14px;">사진앨범에 저장</a>
+        </div>
       </div>
     </div>
 
@@ -445,7 +497,8 @@ html, body {
 (function () {
   const TOTAL_SCENES = 13;
   let current = 0;
-  let audioOn = true;
+  let audioMuted = false;
+  let audioPausedByUser = false;
   let audioUnlocked = false;
   let audioCtx = null;
 
@@ -453,7 +506,8 @@ html, body {
   const scenes = Array.from(document.querySelectorAll('.scene'));
   const dotsEl = document.getElementById('dots');
   const bgm = document.getElementById('bgm');
-  const btnAudio = document.getElementById('btnAudio');
+  const btnAudioPlay = document.getElementById('btnAudioPlay');
+  const btnAudioMute = document.getElementById('btnAudioMute');
   const drawerBackdrop = document.getElementById('drawerBackdrop');
 
   const motesEl = document.getElementById('motes');
@@ -479,6 +533,12 @@ html, body {
   }
   const dots = Array.from(dotsEl.querySelectorAll('.dot'));
 
+  function syncAudioHud() {
+    const isPlaying = !bgm.paused && !bgm.ended;
+    btnAudioPlay.textContent = isPlaying ? '일시정지' : '재생';
+    btnAudioMute.textContent = audioMuted ? '음소거' : '소리 켬';
+  }
+
   function unlockAudio() {
     if (!audioUnlocked) {
       audioUnlocked = true;
@@ -487,14 +547,17 @@ html, body {
         if (AC) audioCtx = new AC();
       } catch (e) {}
     }
-    if (audioOn) {
+    bgm.muted = audioMuted;
+    if (!audioPausedByUser && bgm.paused) {
       bgm.volume = 0.42;
-      bgm.play().catch(() => {});
+      bgm.play().then(syncAudioHud).catch(syncAudioHud);
+    } else {
+      syncAudioHud();
     }
   }
 
   function playTone(freq, dur, type = 'sine', gainVal = 0.08) {
-    if (!audioOn || !audioCtx) return;
+    if (audioMuted || audioPausedByUser || !audioCtx) return;
     try {
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
@@ -509,12 +572,31 @@ html, body {
     } catch (e) {}
   }
 
-  btnAudio.addEventListener('click', () => {
-    audioOn = !audioOn;
-    btnAudio.textContent = audioOn ? '소리 켬' : '소리 끔';
-    if (audioOn) bgm.play().catch(() => {});
-    else bgm.pause();
+  btnAudioPlay.addEventListener('click', () => {
+    if (!audioUnlocked) {
+      audioPausedByUser = false;
+      unlockAudio();
+      return;
+    }
+    if (bgm.paused) {
+      audioPausedByUser = false;
+      bgm.play().then(syncAudioHud).catch(syncAudioHud);
+    } else {
+      audioPausedByUser = true;
+      bgm.pause();
+      syncAudioHud();
+    }
   });
+
+  btnAudioMute.addEventListener('click', () => {
+    audioMuted = !audioMuted;
+    bgm.muted = audioMuted;
+    syncAudioHud();
+  });
+
+  bgm.addEventListener('play', syncAudioHud);
+  bgm.addEventListener('pause', syncAudioHud);
+  syncAudioHud();
 
   function spawnRipple(container, x, y) {
     const r = document.createElement('span');
@@ -588,9 +670,12 @@ html, body {
     else if (p1Hits === 2) textP1.innerHTML = '시간이 흐르고, 그는 점점 지쳐 간다.<br>왜 아무리 찾아도 열리지 않을까.';
     else if (p1Hits === 3) {
       imgP1.src = 'part1.png';
-      textP1.innerHTML = '그제야 깨달았다.<br>그것은 문이 아니었다. 거대한 벽이었다.';
+      imgP1.classList.remove('twist-reveal');
+      void imgP1.offsetWidth;
+      imgP1.classList.add('twist-reveal');
+      textP1.innerHTML = '아무리 두드려도 열쇠 구멍은 나타나지 않았다.<br>그제야 그는 깨달았다.<br><br>자신이 문이라고 믿었던 것은 문이 아니었다.<br><strong>그것은 벽이었다.</strong>';
       hintP1.classList.add('hidden'); btnP1Next.classList.remove('hidden');
-      playTone(220, 0.9, 'sine', 0.08);
+      playTone(196, 1.1, 'sine', 0.09);
     }
   });
   btnP1Next.addEventListener('click', () => goScene(2));
@@ -684,39 +769,49 @@ html, body {
   });
   btnIaso2Next.addEventListener('click', () => goScene(6));
 
-  // Meeting 2 give sandals
+  // Meeting 2 give sandals (echoing grandmother -> young Iaso)
   const btnReceiveShoes = document.getElementById('btnReceiveShoes');
   const btnP3bNext = document.getElementById('btnP3bNext');
   const iasoWash = document.getElementById('iasoWash');
+  const iasoEchoImg = document.getElementById('iasoEchoImg');
   const textP3b = document.getElementById('textP3b');
   const subP3b = document.getElementById('subP3b');
   btnReceiveShoes.addEventListener('click', () => {
     unlockAudio();
+    iasoEchoImg.classList.add('show');
     iasoWash.classList.add('glow');
-    setTimeout(() => iasoWash.classList.remove('glow'), 1100);
-    playTone(523.25, 0.7, 'sine', 0.08);
+    setTimeout(() => { iasoEchoImg.classList.remove('show'); }, 2200);
+    setTimeout(() => { iasoWash.classList.remove('glow'); }, 1400);
+    playTone(523.25, 0.85, 'sine', 0.08);
+    setTimeout(() => playTone(659.25, 0.8, 'sine', 0.06), 240);
     textP3b.innerHTML = '어린 시절 할머니가 자신에게 건넸던 사랑이,<br>이제 테이코스의 발걸음이 되어 이어진다.';
-    subP3b.innerHTML = '테이코스는 다시 걷기 시작했다.';
+    subP3b.innerHTML = '한 켤레의 신발을 통해, 받은 온기가 다음 사람에게 닿았다.';
     btnReceiveShoes.classList.add('hidden'); btnP3bNext.classList.remove('hidden');
   });
   btnP3bNext.addEventListener('click', () => goScene(9));
 
-  // PART 4 Together
+  // PART 4 Together: camera pans from shoes up, then golden light fills screen
   const btnOpenDoor = document.getElementById('btnOpenDoor');
   const doorWash = document.getElementById('doorWash');
+  const finaleLight = document.getElementById('finaleLight');
   const textP4 = document.getElementById('textP4');
   const hintP4 = document.getElementById('hintP4');
   const btnP4Next = document.getElementById('btnP4Next');
   btnOpenDoor.addEventListener('click', () => {
     unlockAudio();
     doorWash.classList.add('glow');
-    playTone(440, 0.6, 'sine', 0.08);
-    setTimeout(() => playTone(554.37, 0.7, 'sine', 0.07), 160);
-    setTimeout(() => playTone(659.25, 0.9, 'sine', 0.08), 320);
-    textP4.innerHTML = '두 사람은 서로를 바라보고,<br>함께 문을 열고 자신들이 선택한 삶으로 들어간다.';
-    btnOpenDoor.classList.add('hidden'); hintP4.classList.add('hidden'); btnP4Next.classList.remove('hidden');
+    playTone(440, 0.65, 'sine', 0.08);
+    setTimeout(() => playTone(554.37, 0.75, 'sine', 0.07), 180);
+    setTimeout(() => playTone(659.25, 1.1, 'sine', 0.08), 360);
+    textP4.innerHTML = '따뜻한 빛이 열린 문 너머로 번져 온다.';
+    btnOpenDoor.classList.add('hidden'); hintP4.classList.add('hidden');
+    setTimeout(() => { finaleLight.classList.add('active'); }, 900);
+    setTimeout(() => { btnP4Next.classList.remove('hidden'); }, 2200);
   });
-  btnP4Next.addEventListener('click', () => goScene(12));
+  btnP4Next.addEventListener('click', () => {
+    finaleLight.classList.remove('active');
+    goScene(12);
+  });
 
   // Letter saved in localStorage
   const letterInput = document.getElementById('letterInput');
@@ -741,6 +836,10 @@ html, body {
   const previewImg = document.getElementById('previewImg');
   const downloadLink = document.getElementById('downloadLink');
   document.getElementById('btnCloseSaveModal').addEventListener('click', () => saveModal.classList.remove('open'));
+  document.getElementById('btnEditLetter').addEventListener('click', () => {
+    saveModal.classList.remove('open');
+    setTimeout(() => letterInput.focus(), 120);
+  });
   saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.classList.remove('open'); });
 
   function wrapKoreanText(ctx, text, maxWidth) {
@@ -819,7 +918,7 @@ html, body {
 
       // Letter body
       const rawLetter = letterInput.value.trim() ||
-        '지금은 힘들어도,\n테이코스와 이아소처럼 스스로의 손으로 걸어가다 보면\n당신 역시 따뜻한 집에 도착하게 될 거예요.\n오늘도 버텨 줘서 고마워.';
+        '때로는 한 걸음조차 내딛기 어려운 날이 있습니다.\n그래도 괜찮습니다.\n\n언젠가 당신에게도 다시 걸어갈 수 있는\n신발 한 켤레가 찾아오기를.\n그리고 당신 역시 누군가에게 그런 신발이 되어주기를.';
       ctx.fillStyle = '#2d231a';
       ctx.font = '400 34px Hahmlet, serif';
       ctx.textAlign = 'left';
@@ -869,12 +968,14 @@ html, body {
     btnFitChildShoe.classList.remove('hidden'); btnIaso2Next.classList.add('hidden');
 
     iasoWash.classList.remove('glow');
+    iasoEchoImg.classList.remove('show');
     textP3b.innerHTML = '이아소는 그의 발 모양과 상처, 앞으로 걸어갈 길을 생각하며<br>오직 테이코스만을 위한 신발을 만든다.';
-    subP3b.innerHTML = '그 신발은 단순한 물건이 아니다.<br>오래전 자신이 받았던 것과 같은 온기다.';
+    subP3b.innerHTML = '오래전 할머니가 어린 자신에게 건넸던 바로 그 손길이,<br>이제 테이코스의 발걸음 위에 포개어진다.';
     btnReceiveShoes.classList.remove('hidden'); btnP3bNext.classList.add('hidden');
 
     doorWash.classList.remove('glow');
-    textP4.innerHTML = '처음의 거대한 벽과 같은 벽돌로 지은 집.<br>이제 두 사람은 각자의 신발을 신고 같은 문 앞에 선다.';
+    finaleLight.classList.remove('active');
+    textP4.innerHTML = '두 사람은 각자의 신발을 신고,<br>스스로 쌓아 올린 집의 문 앞에 나란히 선다.';
     btnOpenDoor.classList.remove('hidden'); hintP4.classList.remove('hidden'); btnP4Next.classList.add('hidden');
   }
 
