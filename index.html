@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600&display=swap" rel="stylesheet">
+<title>LIFE — 삶</title>
+<style>
+:root {
+  --bg-deep: #111a25;
+  --ink-light: #f6efe2;
+  --ink-soft: #e6dac4;
+  --gold: #d9a959;
+  --gold-bright: #f0ca7d;
+  --terracotta: #b8603c;
+  --paper-border: rgba(246, 239, 226, 0.24);
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-deep); color: var(--ink-light);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none; -webkit-user-select: none;
+}
+
+.app-shell {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 25%, rgba(217, 169, 89, 0.10), transparent 55%), linear-gradient(180deg, #0d151f 0%, #15202d 100%);
+}
+
+.stage {
+  position: relative; width: 100%; height: 100%; max-width: 520px;
+  overflow: hidden; background: #101923;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+@media (min-width: 600px) {
+  .stage { height: min(92vh, 920px); border-radius: 26px; border: 1px solid rgba(246, 239, 226, 0.14); }
+}
+
+.scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.9s var(--ease-cinema); overflow: hidden; }
+.scene.active { opacity: 1; pointer-events: auto; }
+
+.scene-img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; object-position: center; will-change: transform, filter; }
+.scene.active .scene-img.drift-up   { animation: kenBurnsUp 18s ease-in-out infinite alternate; }
+.scene.active .scene-img.drift-slow { animation: kenBurnsSlow 22s ease-in-out infinite alternate; }
+.scene.active .scene-img.drift-warm { animation: kenBurnsWarm 20s ease-in-out infinite alternate; }
+@keyframes kenBurnsUp   { from { transform: scale(1.02) translate3d(0, 1.5%, 0); } to { transform: scale(1.09) translate3d(0, -1.8%, 0); } }
+@keyframes kenBurnsSlow { from { transform: scale(1.03) translate3d(-1%, 0.8%, 0); } to { transform: scale(1.10) translate3d(1.2%, -1.2%, 0); } }
+@keyframes kenBurnsWarm { from { transform: scale(1.02) translate3d(0.8%, 1%, 0); } to { transform: scale(1.08) translate3d(-0.8%, -1.5%, 0); } }
+
+.vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,17,25,0.46) 0%, rgba(11,17,25,0.06) 28%, rgba(11,17,25,0.14) 52%, rgba(11,17,25,0.92) 100%); }
+.sun-wash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 56%, rgba(255,224,150,0.86) 0%, rgba(235,170,82,0.40) 38%, transparent 74%); transition: opacity 1.1s var(--ease-cinema); }
+.sun-wash.glow { opacity: 1; }
+
+.motes { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.mote { position: absolute; border-radius: 50%; background: rgba(246,232,194,0.46); animation: floatMote linear infinite; }
+@keyframes floatMote {
+  0% { transform: translateY(105vh) translateX(0); opacity: 0; }
+  15% { opacity: 0.7; } 85% { opacity: 0.55; }
+  100% { transform: translateY(-10vh) translateX(24px); opacity: 0; }
+}
+
+.shake { animation: stoneShake 0.34s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes stoneShake {
+  10%,90% { transform: translate3d(-2px,1px,0); } 20%,80% { transform: translate3d(3px,-1px,0); }
+  30%,50%,70% { transform: translate3d(-4px,2px,0); } 40%,60% { transform: translate3d(4px,-2px,0); }
+}
+
+.hud-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 12px) 14px 10px; pointer-events: none;
+}
+.hud-top button {
+  pointer-events: auto; min-width: 44px; min-height: 44px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid rgba(246,239,226,0.25);
+  background: rgba(17,25,34,0.58); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--ink-light); font-family: "Pretendard", sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.hud-top button:active { transform: scale(0.94); }
+
+.progress-dots { display: flex; align-items: center; gap: 4px; pointer-events: auto; }
+.dot { width: 5px; height: 5px; border-radius: 999px; background: rgba(246,239,226,0.30); transition: all 0.35s var(--ease-cinema); cursor: pointer; border: none; padding: 0; }
+.dot.active { width: 16px; background: var(--gold-bright); }
+
+.panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; padding: 20px 20px calc(env(safe-area-inset-bottom) + 22px); display: flex; flex-direction: column; gap: 12px; }
+.chapter-tag { font-family: "Hahmlet", serif; font-size: 12px; letter-spacing: 0.12em; color: var(--gold-bright); }
+.title-hero { font-family: "Hahmlet", serif; font-size: 52px; font-weight: 600; letter-spacing: 0.18em; line-height: 1.08; color: var(--ink-light); text-shadow: 0 4px 20px rgba(0,0,0,0.55); }
+.subtitle-hero { font-family: "Hahmlet", serif; font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); text-shadow: 0 2px 12px rgba(0,0,0,0.55); }
+.narration { font-family: "Hahmlet", serif; font-size: 17px; font-weight: 400; line-height: 1.60; color: var(--ink-light); text-shadow: 0 2px 14px rgba(0,0,0,0.75); }
+.narration.sub { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
+
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(240,202,125,0.45); background: rgba(17,25,34,0.62); color: var(--gold-bright); font-size: 12px; font-weight: 500; }
+
+.btn-primary {
+  min-height: 50px; padding: 0 20px; border-radius: 14px;
+  border: 1px solid rgba(240,202,125,0.65);
+  background: linear-gradient(135deg, #c98f3f 0%, #a9692d 100%);
+  color: #fff9ee; font-family: "Hahmlet", serif; font-size: 15.5px; font-weight: 600;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,240,200,0.35);
+  width: 100%; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-primary:active { transform: scale(0.97); }
+.btn-ghost {
+  min-height: 46px; padding: 0 16px; border-radius: 14px;
+  border: 1px solid var(--paper-border); background: rgba(18,26,35,0.64);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--ink-light); font-family: "Pretendard", sans-serif; font-size: 13.5px; font-weight: 500;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-ghost:active { transform: scale(0.96); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.tap-stage { position: absolute; inset: 0; z-index: 10; cursor: pointer; }
+.tap-ripple { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(246,232,194,0.85); transform: translate(-50%,-50%) scale(0.4); pointer-events: none; animation: rippleOut 0.65s ease-out forwards; }
+@keyframes rippleOut { to { transform: translate(-50%,-50%) scale(4.2); opacity: 0; } }
+
+.crack-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
+.crack-line { fill: none; stroke: rgba(24,18,12,0.88); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 420; transition: stroke-dashoffset 0.45s ease; filter: drop-shadow(0 0 6px rgba(240,202,125,0.5)); }
+.crack-line.shown { stroke-dashoffset: 0; }
+
+.shard { position: absolute; width: 26px; height: 18px; background: linear-gradient(135deg,#c9c2b2 0%,#838a92 100%); clip-path: polygon(10% 0%,95% 15%,80% 95%,0% 80%); pointer-events: none; z-index: 12; }
+
+.hint-chip {
+  align-self: flex-start; padding: 7px 13px; border-radius: 999px;
+  border: 1px solid rgba(240,202,125,0.52); background: rgba(17,25,34,0.72);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--gold-bright); font-size: 12.5px; font-weight: 500;
+  animation: pulseHint 2.2s ease-in-out infinite;
+}
+@keyframes pulseHint { 0%,100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.03); opacity: 1; } }
+
+.brick-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }
+.brick-btn { min-height: 52px; border-radius: 8px; border: 1.5px dashed rgba(246,239,226,0.42); background: rgba(17,25,34,0.52); color: var(--ink-soft); font-family: "Hahmlet", serif; font-size: 12px; cursor: pointer; transition: all 0.28s var(--ease-cinema); }
+.brick-btn.placed { border-style: solid; border-color: rgba(240,202,125,0.75); background: linear-gradient(180deg,#cf7a52 0%,#9f5232 100%); color: #fff8ed; box-shadow: 0 4px 14px rgba(159,82,50,0.5); transform: translateY(-2px); }
+
+.key-circle {
+  width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--gold-bright);
+  background: rgba(20,28,36,0.72); color: var(--gold-bright); font-size: 28px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 28px rgba(240,202,125,0.42); animation: pulseHint 2s ease-in-out infinite;
+}
+
+.break-meter { width: 100%; height: 6px; border-radius: 999px; background: rgba(246,239,226,0.18); overflow: hidden; }
+.break-fill { height: 100%; width: 0%; background: linear-gradient(90deg,var(--terracotta) 0%,var(--gold-bright) 100%); transition: width 0.35s var(--ease-cinema); }
+
+.epilogue-card {
+  background: rgba(16,22,30,0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(240,202,125,0.32); border-radius: 18px;
+  padding: 18px 17px 15px; display: flex; flex-direction: column; gap: 12px;
+  max-height: 80vh; overflow-y: auto;
+}
+.epilogue-poem { font-family: "Hahmlet", serif; font-size: 13.8px; line-height: 1.68; color: var(--ink-light); white-space: pre-line; }
+.epilogue-final { font-family: "Hahmlet", serif; font-size: 14.8px; font-weight: 600; line-height: 1.5; color: var(--gold-bright); padding-top: 8px; border-top: 1px solid rgba(246,239,226,0.16); }
+.epilogue-quote-box {
+  font-family: "Hahmlet", serif; font-size: 13px; line-height: 1.65; color: var(--ink-soft);
+  padding: 11px 13px; border-left: 2px solid var(--gold);
+  background: rgba(217,169,89,0.09); border-radius: 0 10px 10px 0; white-space: pre-line;
+}
+
+.reflect-label { font-size: 12.5px; color: var(--gold-bright); font-family: "Hahmlet", serif; line-height: 1.45; }
+.letter-input {
+  width: 100%; min-height: 106px; padding: 12px 13px; border-radius: 12px;
+  border: 1px solid rgba(240,202,125,0.35);
+  background: rgba(246,239,226,0.06);
+  color: var(--ink-light); font-family: "Hahmlet", serif; font-size: 13.8px; line-height: 1.62;
+  resize: none; outline: none;
+}
+.letter-input:focus { border-color: var(--gold-bright); }
+.saved-note { font-size: 12px; color: var(--gold-bright); min-height: 15px; }
+
+.drawer-backdrop { position: absolute; inset: 0; z-index: 40; background: rgba(8,12,18,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: none; align-items: flex-end; }
+.drawer-backdrop.open { display: flex; }
+.drawer { width: 100%; max-height: 82vh; overflow-y: auto; background: #17222f; border-top: 1px solid rgba(240,202,125,0.30); border-radius: 22px 22px 0 0; padding: 18px 18px calc(env(safe-area-inset-bottom) + 20px); display: flex; flex-direction: column; gap: 6px; }
+.drawer-title { font-family: "Hahmlet", serif; font-size: 15px; color: var(--gold-bright); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+.drawer-item { width: 100%; min-height: 44px; padding: 0 13px; border-radius: 11px; border: 1px solid rgba(246,239,226,0.14); background: rgba(255,255,255,0.04); color: var(--ink-light); font-family: "Hahmlet", serif; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.drawer-item.current { border-color: var(--gold-bright); background: rgba(217,169,89,0.16); color: var(--gold-bright); }
+.drawer-item span.sub { font-family: "Pretendard", sans-serif; font-size: 11.5px; color: var(--ink-soft); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="stage" id="stage">
+    <div class="motes" id="motes"></div>
+    <audio id="bgm" src="score.mp3" loop preload="auto"></audio>
+
+    <div class="hud-top">
+      <button type="button" id="btnChapters" aria-label="챕터 목록">목차</button>
+      <div class="progress-dots" id="dots" aria-label="진행 단계"></div>
+      <button type="button" id="btnAudio" aria-label="소리 켜고 끄기">소리 켬</button>
+    </div>
+
+    <!-- 0: COVER -->
+    <section class="scene active" data-scene="0">
+      <img class="scene-img drift-up" src="cover.png" alt="거대한 대리석 벽 앞 맨발의 테이코스">
+      <div class="vignette"></div>
+      <div class="panel">
+        <div class="badge-row">
+          <span class="pill">종이 콜라주 단편 애니메이션</span>
+          <span class="pill">평생 소장 · ₩1,100 출시 예정</span>
+        </div>
+        <h1 class="title-hero">LIFE</h1>
+        <p class="subtitle-hero">문을 찾던 사람, 벽을 무너뜨린 사람,<br>받은 사랑을 다시 건네는 사람</p>
+        <button type="button" class="btn-primary" id="btnStart">이야기 시작하기</button>
+      </div>
+    </section>
+
+    <!-- 1: PART 1 -->
+    <section class="scene" data-scene="1">
+      <img class="scene-img drift-slow" id="imgP1" src="cover.png" alt="열쇠 구멍을 찾는 맨발의 테이코스">
+      <div class="vignette"></div>
+      <div class="tap-stage" id="tapP1"></div>
+      <div class="panel" style="pointer-events:none;">
+        <span class="chapter-tag">PART 1 · 문을 찾아 헤매는 사람</span>
+        <div class="narration" id="textP1">한 남자가 거대한 구조물 앞에 서 있다.<br>그는 그것이 문이라고 믿었다.</div>
+        <div class="hint-chip" id="hintP1">벽을 두드려 열쇠 구멍을 찾아보세요 (<span id="p1Count">0</span>/3)</div>
+        <button type="button" class="btn-primary hidden" id="btnP1Next" style="pointer-events:auto;">다음 장으로 · 벽을 무너뜨리다</button>
+      </div>
+    </section>
+
+    <!-- 2: PART 2 -->
+    <section class="scene" data-scene="2">
+      <img class="scene-img drift-slow" id="imgP2" src="part1.png" alt="열쇠를 포기하고 벽을 무너뜨리는 순간">
+      <svg class="crack-svg" id="crackSvg" viewBox="0 0 360 640" preserveAspectRatio="none">
+        <path class="crack-line" id="c1" d="M180 120 L168 188 L192 246 L176 310"/>
+        <path class="crack-line" id="c2" d="M168 188 L112 224 L84 268"/>
+        <path class="crack-line" id="c3" d="M192 246 L252 214 L292 252"/>
+        <path class="crack-line" id="c4" d="M176 310 L142 384 L164 468 L128 530 M176 310 L226 376 L248 456"/>
+      </svg>
+      <div class="vignette"></div>
+      <div class="tap-stage" id="tapP2"></div>
+      <div class="panel" style="pointer-events:none;">
+        <span class="chapter-tag">PART 2 · 벽을 무너뜨리는 사람</span>
+        <div class="narration" id="textP2">그는 열쇠를 포기한다.<br>문을 여는 대신, 벽을 무너뜨리기로 한다.</div>
+        <div class="break-meter" id="breakMeterWrap"><div class="break-fill" id="breakFill"></div></div>
+        <div class="hint-chip" id="hintP2">벽을 계속 두드려 무너뜨려 보세요 (<span id="p2Count">0</span>/4)</div>
+        <button type="button" class="btn-primary hidden" id="btnP2Next" style="pointer-events:auto;">맨발로 길을 나서기</button>
+      </div>
+    </section>
+
+    <!-- 3: PART 3A BRICKS -->
+    <section class="scene" data-scene="3">
+      <img class="scene-img drift-warm" src="part3a.png" alt="올리브 나무 아래 맨발로 벽돌을 쌓는 테이코스">
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">PART 3 · 벽을 만드는 사람</span>
+        <div class="narration" id="textP3a">과거 그를 가로막았던 벽돌을<br>이제는 자신의 기술과 노동으로 쌓아 올린다.</div>
+        <div class="brick-slots" id="brickSlots">
+          <button type="button" class="brick-btn">고통</button>
+          <button type="button" class="brick-btn">경험</button>
+          <button type="button" class="brick-btn">기술</button>
+          <button type="button" class="brick-btn">노동</button>
+          <button type="button" class="brick-btn">자산</button>
+        </div>
+        <div class="hint-chip" id="hintP3a">벽돌을 차례로 눌러 쌓아 보세요 (<span id="brickCount">0</span>/5)</div>
+        <button type="button" class="btn-primary hidden" id="btnP3aNext">이아소의 이야기 듣기</button>
+      </div>
+    </section>
+
+    <!-- 4: IASO 1 -->
+    <section class="scene" data-scene="4">
+      <img class="scene-img drift-slow" src="iaso1.png" alt="황혼의 수제화 가게 앞 맨발 어린 이아소와 할머니">
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">이아소의 이야기 · 1. 어린 이아소</span>
+        <div class="narration">부모에게 버림받아 맨발로 헤매던 아이.<br>작은 수제화 가게 앞에서 한 할머니와 마주친다.</div>
+        <div class="narration sub">상처투성이 작은 발을 본 할머니는<br>조용히 아이의 손을 잡고 가게 안으로 데려간다.</div>
+        <button type="button" class="btn-primary" data-next="5">가게 안으로 들어가기</button>
+      </div>
+    </section>
+
+    <!-- 5: IASO 2 -->
+    <section class="scene" data-scene="5">
+      <img class="scene-img drift-warm" src="iaso2.png" alt="등불 아래 어린 이아소에게 첫 신발을 신겨 주는 할머니">
+      <div class="sun-wash" id="iaso2Wash"></div>
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">이아소의 이야기 · 2. 할머니의 신발</span>
+        <div class="narration" id="textIaso2">기성품이 아닌, 오직 그 아이만을 위한 신발.<br>이아소는 처음으로 발에 꼭 맞는 신발을 신는다.</div>
+        <div class="narration sub" id="subIaso2">버려졌던 아이에게 처음으로 따뜻한 공간과<br>자신을 기다려 주는 가족이 생긴다.</div>
+        <button type="button" class="btn-primary" id="btnFitChildShoe">첫 신발 신겨 주기</button>
+        <button type="button" class="btn-primary hidden" id="btnIaso2Next">성장한 이아소 보기</button>
+      </div>
+    </section>
+
+    <!-- 6: IASO 3 -->
+    <section class="scene" data-scene="6">
+      <img class="scene-img drift-warm" src="iaso3.png" alt="올리브 그늘 아래 함께 신발을 만드는 할머니와 성인 이아소">
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">이아소의 이야기 · 3. 기술을 물려받은 아이</span>
+        <div class="narration">신발은 누군가가 다시 걸어가도록 돕는 마음이다.<br>이아소는 기술과 사랑을 모두 물려받아 가게를 잇는다.</div>
+        <div class="narration sub">어린 시절 받은 따뜻함은<br>이아소의 삶과 손끝에 그대로 남아 있다.</div>
+        <button type="button" class="btn-primary" data-next="7">어느 저녁, 가게 밖에서</button>
+      </div>
+    </section>
+
+    <!-- 7: MEETING 1 (FOUND COLLAPSED) -->
+    <section class="scene" data-scene="7">
+      <img class="scene-img drift-slow" src="meeting1.png" alt="길가에 쓰러진 맨발 테이코스를 발견한 이아소">
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">만남 1 · 길가의 사람</span>
+        <div class="narration">맨발로 거친 땅을 걸어온 테이코스가<br>가게 앞 길가에 지쳐 쓰러져 움직이지 못하고 있다.</div>
+        <div class="narration sub">어린 시절 할머니가 자신에게 그랬던 것처럼,<br>이아소는 망설이지 않고 먼저 손을 내민다.</div>
+        <button type="button" class="btn-primary" data-next="8">가게로 데려가 신발 만들기</button>
+      </div>
+    </section>
+
+    <!-- 8: MEETING 2 (GIVING SANDALS) -->
+    <section class="scene" data-scene="8">
+      <img class="scene-img drift-warm" src="part3b.png" alt="맨발의 테이코스에게 직접 만든 신발을 건네는 이아소">
+      <div class="sun-wash" id="iasoWash"></div>
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">만남 2 · 받은 사랑을 다시 건네다</span>
+        <div class="narration" id="textP3b">이아소는 그의 발 모양과 상처, 앞으로 걸어갈 길을 생각하며<br>오직 테이코스만을 위한 신발을 만든다.</div>
+        <div class="narration sub" id="subP3b">그 신발은 단순한 물건이 아니다.<br>오래전 자신이 받았던 것과 같은 온기다.</div>
+        <button type="button" class="btn-primary" id="btnReceiveShoes">신발 건네받기</button>
+        <button type="button" class="btn-primary hidden" id="btnP3bNext">각자의 자리에서 살아가기</button>
+      </div>
+    </section>
+
+    <!-- 9: EACH WORKING -->
+    <section class="scene" data-scene="9">
+      <img class="scene-img drift-warm" src="eachwork.png" alt="각자 벽돌을 쌓고 신발을 만들며 열심히 일하는 테이코스와 이아소">
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">두 사람의 시간 · 각자의 일</span>
+        <div class="narration">테이코스는 땀 흘려 벽돌을 쌓으며 집 짓는 기술을 익히고,<br>이아소는 오늘도 누군가의 발에 맞는 신발을 짓는다.</div>
+        <div class="narration sub">서로의 삶을 대신 살아 주지 않기에,<br>두 사람은 나란히 단단해져 간다.</div>
+        <button type="button" class="btn-primary" data-next="10">하루를 마치고 만나기</button>
+      </div>
+    </section>
+
+    <!-- 10: HUMBLE DINNER -->
+    <section class="scene" data-scene="10">
+      <img class="scene-img drift-warm" src="dinner.png" alt="노을 지는 바다 앞 소박한 저녁을 함께 먹으며 웃는 두 사람">
+      <div class="vignette"></div>
+      <div class="panel">
+        <span class="chapter-tag">두 사람의 시간 · 보잘것없는 저녁</span>
+        <div class="narration">고단한 하루가 끝나면 둘은 마주 앉아<br>투박한 빵과 올리브, 무화과로 저녁을 나눈다.</div>
+        <div class="narration sub">화려하지 않아도, 작은 등불 아래 서로의 웃음만으로도<br>그날의 고단함이 스르르 녹아내린다.</div>
+        <button type="button" class="btn-primary" data-next="11">함께 지은 집으로 가기</button>
+      </div>
+    </section>
+
+    <!-- 11: PART 4 TOGETHER -->
+    <section class="scene" data-scene="11">
+      <img class="scene-img drift-warm" src="part4_together.png" alt="각자 신발을 신고 함께 집 문을 여는 테이코스와 이아소">
+      <div class="sun-wash" id="doorWash"></div>
+      <div class="vignette"></div>
+      <div class="panel" style="align-items:center; text-align:center;">
+        <span class="chapter-tag">PART 4 · 함께 들어가는 집</span>
+        <div class="narration" id="textP4">처음의 거대한 벽과 같은 벽돌로 지은 집.<br>이제 두 사람은 각자의 신발을 신고 같은 문 앞에 선다.</div>
+        <button type="button" class="key-circle" id="btnOpenDoor" aria-label="함께 문 열기">🗝️</button>
+        <div class="hint-chip" id="hintP4" style="align-self:center;">열쇠로 함께 문을 열어 보세요</div>
+        <button type="button" class="btn-primary hidden" id="btnP4Next">마지막 메시지 보기</button>
+      </div>
+    </section>
+
+    <!-- 12: EPILOGUE (NO ANALYSIS TABLE, LETTER TO SHOES/SELF) -->
+    <section class="scene" data-scene="12">
+      <img class="scene-img drift-warm" src="part4_together.png" alt="해돋이 바다 앞 함께 서 있는 두 사람" style="filter: brightness(0.50) blur(1.5px);">
+      <div class="vignette"></div>
+      <div class="panel">
+        <div class="epilogue-card">
+          <span class="chapter-tag">EPILOGUE · LIFE (삶)</span>
+          <div class="epilogue-poem">한 사람에게 건네진 작은 신발 한 켤레가
+또 다른 사람의 삶을 바꾸고,
+그렇게 이어진 사랑이 마침내 하나의 집을 완성한다.</div>
+          <div class="epilogue-final">LIFE. 삶은 누군가 열어주는 문이 아니라, 내가 만들어 가는 공간이다.</div>
+
+          <div class="epilogue-quote-box">당신에게 이아소의 신발 같은 존재가 있다면 떠올려 보세요.
+없다면, 당신 스스로에게 그 신발이 되어 주세요.
+
+삶은 아무것도 하지 않으면 아무 일도 일어나지 않습니다.
+테이코스와 이아소처럼, 스스로의 손으로 삶을 만들어 나가세요.
+지금은 힘들어도, 당신 역시 따뜻한 집에 도착하게 될 테니까요.</div>
+
+          <label class="reflect-label" for="letterInput">당신에게 ‘신발’의 역할을 해 주는 존재가 있다면 그에게 편지를 써 보세요.
+없다면, 스스로에게 그 신발이 되어 주겠다고 편지를 써 보세요.</label>
+          <textarea class="letter-input" id="letterInput" placeholder="예: 고마웠어, 다시 걸을 수 있게 곁을 지켜 줘서…&#10;또는: 오늘도 버텨 준 나에게, 이제는 내가 너의 신발이 되어 줄게."></textarea>
+          <div class="saved-note" id="savedNote"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btnSaveCard">편지 카드 저장하기</button>
+            <button type="button" class="btn-ghost" id="btnReplay">처음부터 다시 보기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pretty Letter Preview Modal for Saving to Photos -->
+    <div class="drawer-backdrop" id="saveModal" style="align-items:center; justify-content:center; padding:18px;">
+      <div style="width:100%; max-width:360px; background:#182330; border:1px solid rgba(240,202,125,0.4); border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:11px; max-height:90vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:'Hahmlet',serif; font-size:15px; color:#f0ca7d;">나만의 편지 카드</span>
+          <button type="button" class="btn-ghost" id="btnCloseSaveModal" style="min-height:36px; padding:0 12px; font-size:12px;">닫기</button>
+        </div>
+        <img id="previewImg" alt="저장할 편지 카드 미리보기" style="width:100%; border-radius:12px; border:1px solid rgba(246,239,226,0.2); display:block;">
+        <p style="font-size:12px; color:#e6dac4; text-align:center; line-height:1.45;">아래 버튼을 눌러 <b>‘이미지 저장’</b>을 고르거나,<br>위 이미지를 <b>꾹 눌러 사진앨범에 저장</b>할 수 있어요!</p>
+        <a id="downloadLink" download="LIFE-my-letter.png" class="btn-primary" style="text-decoration:none;">사진앨범에 저장하기</a>
+      </div>
+    </div>
+
+    <!-- Chapter Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop">
+      <div class="drawer">
+        <div class="drawer-title">
+          <span>목차 · LIFE (삶)</span>
+          <button type="button" class="btn-ghost" id="btnCloseDrawer" style="min-height:36px; padding:0 12px; font-size:12px;">닫기</button>
+        </div>
+        <button type="button" class="drawer-item" data-jump="0">표지 <span class="sub">LIFE</span></button>
+        <button type="button" class="drawer-item" data-jump="1">PART 1 <span class="sub">문을 찾아 헤매는 사람</span></button>
+        <button type="button" class="drawer-item" data-jump="2">PART 2 <span class="sub">벽을 무너뜨리는 사람</span></button>
+        <button type="button" class="drawer-item" data-jump="3">PART 3 <span class="sub">벽돌과 기술</span></button>
+        <button type="button" class="drawer-item" data-jump="4">이아소 1 <span class="sub">버려진 아이</span></button>
+        <button type="button" class="drawer-item" data-jump="5">이아소 2 <span class="sub">할머니의 신발</span></button>
+        <button type="button" class="drawer-item" data-jump="6">이아소 3 <span class="sub">기술을 물려받다</span></button>
+        <button type="button" class="drawer-item" data-jump="7">만남 1 <span class="sub">길가의 사람</span></button>
+        <button type="button" class="drawer-item" data-jump="8">만남 2 <span class="sub">신발을 건네다</span></button>
+        <button type="button" class="drawer-item" data-jump="9">각자의 일 <span class="sub">벽돌과 신발</span></button>
+        <button type="button" class="drawer-item" data-jump="10">소박한 저녁 <span class="sub">함께 웃는 시간</span></button>
+        <button type="button" class="drawer-item" data-jump="11">PART 4 <span class="sub">함께 들어가는 집</span></button>
+        <button type="button" class="drawer-item" data-jump="12">에필로그 <span class="sub">편지 쓰기</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="exportCanvas" width="1080" height="1920" class="hidden"></canvas>
+
+<script>
+(function () {
+  const TOTAL_SCENES = 13;
+  let current = 0;
+  let audioOn = true;
+  let audioUnlocked = false;
+  let audioCtx = null;
+
+  const stage = document.getElementById('stage');
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const dotsEl = document.getElementById('dots');
+  const bgm = document.getElementById('bgm');
+  const btnAudio = document.getElementById('btnAudio');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+  const motesEl = document.getElementById('motes');
+  for (let i = 0; i < 16; i++) {
+    const m = document.createElement('span');
+    m.className = 'mote';
+    const size = 2 + Math.random() * 4.5;
+    m.style.width = size + 'px';
+    m.style.height = size + 'px';
+    m.style.left = Math.random() * 100 + '%';
+    m.style.animationDuration = (12 + Math.random() * 16) + 's';
+    m.style.animationDelay = (-Math.random() * 18) + 's';
+    motesEl.appendChild(m);
+  }
+
+  for (let i = 0; i < TOTAL_SCENES; i++) {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('aria-label', (i + 1) + '번째 장면');
+    d.addEventListener('click', () => goScene(i));
+    dotsEl.appendChild(d);
+  }
+  const dots = Array.from(dotsEl.querySelectorAll('.dot'));
+
+  function unlockAudio() {
+    if (!audioUnlocked) {
+      audioUnlocked = true;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      } catch (e) {}
+    }
+    if (audioOn) {
+      bgm.volume = 0.42;
+      bgm.play().catch(() => {});
+    }
+  }
+
+  function playTone(freq, dur, type = 'sine', gainVal = 0.08) {
+    if (!audioOn || !audioCtx) return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.65, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  btnAudio.addEventListener('click', () => {
+    audioOn = !audioOn;
+    btnAudio.textContent = audioOn ? '소리 켬' : '소리 끔';
+    if (audioOn) bgm.play().catch(() => {});
+    else bgm.pause();
+  });
+
+  function spawnRipple(container, x, y) {
+    const r = document.createElement('span');
+    r.className = 'tap-ripple';
+    r.style.left = x + 'px'; r.style.top = y + 'px';
+    container.appendChild(r);
+    setTimeout(() => r.remove(), 680);
+  }
+
+  function triggerShake() {
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
+  }
+
+  function goScene(idx) {
+    current = Math.max(0, Math.min(TOTAL_SCENES - 1, idx));
+    scenes.forEach((s, i) => s.classList.toggle('active', i === current));
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    document.querySelectorAll('.drawer-item').forEach(btn => {
+      btn.classList.toggle('current', Number(btn.dataset.jump) === current);
+    });
+    if (current > 0) {
+      try { localStorage.setItem('life_last_chapter', String(current)); } catch (e) {}
+    }
+  }
+
+  document.querySelectorAll('[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      playTone(349.2, 0.4, 'triangle', 0.05);
+      goScene(Number(btn.dataset.next));
+    });
+  });
+
+  document.getElementById('btnChapters').addEventListener('click', () => drawerBackdrop.classList.add('open'));
+  document.getElementById('btnCloseDrawer').addEventListener('click', () => drawerBackdrop.classList.remove('open'));
+  drawerBackdrop.addEventListener('click', (e) => { if (e.target === drawerBackdrop) drawerBackdrop.classList.remove('open'); });
+  document.querySelectorAll('.drawer-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      goScene(Number(btn.dataset.jump));
+      drawerBackdrop.classList.remove('open');
+    });
+  });
+
+  document.getElementById('btnStart').addEventListener('click', () => {
+    unlockAudio();
+    playTone(392, 0.45, 'triangle', 0.06);
+    resetInteractiveStates();
+    goScene(1);
+  });
+
+  // PART 1
+  let p1Hits = 0;
+  const tapP1 = document.getElementById('tapP1');
+  const imgP1 = document.getElementById('imgP1');
+  const textP1 = document.getElementById('textP1');
+  const hintP1 = document.getElementById('hintP1');
+  const p1Count = document.getElementById('p1Count');
+  const btnP1Next = document.getElementById('btnP1Next');
+  tapP1.addEventListener('click', (e) => {
+    if (p1Hits >= 3) return;
+    unlockAudio();
+    const rect = tapP1.getBoundingClientRect();
+    spawnRipple(tapP1, e.clientX - rect.left, e.clientY - rect.top);
+    p1Hits++; p1Count.textContent = String(p1Hits);
+    playTone(130 - p1Hits * 12, 0.25, 'triangle', 0.11);
+    triggerShake();
+    if (p1Hits === 1) textP1.innerHTML = '열쇠 구멍은 어디에 있지?<br>손잡이조차 만져지지 않는다.';
+    else if (p1Hits === 2) textP1.innerHTML = '시간이 흐르고, 그는 점점 지쳐 간다.<br>왜 아무리 찾아도 열리지 않을까.';
+    else if (p1Hits === 3) {
+      imgP1.src = 'part1.png';
+      textP1.innerHTML = '그제야 깨달았다.<br>그것은 문이 아니었다. 거대한 벽이었다.';
+      hintP1.classList.add('hidden'); btnP1Next.classList.remove('hidden');
+      playTone(220, 0.9, 'sine', 0.08);
+    }
+  });
+  btnP1Next.addEventListener('click', () => goScene(2));
+
+  // PART 2
+  let p2Hits = 0;
+  const tapP2 = document.getElementById('tapP2');
+  const imgP2 = document.getElementById('imgP2');
+  const textP2 = document.getElementById('textP2');
+  const hintP2 = document.getElementById('hintP2');
+  const p2Count = document.getElementById('p2Count');
+  const breakFill = document.getElementById('breakFill');
+  const breakMeterWrap = document.getElementById('breakMeterWrap');
+  const btnP2Next = document.getElementById('btnP2Next');
+  const crackIds = ['c1', 'c2', 'c3', 'c4'];
+
+  function burstShards() {
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('span');
+      s.className = 'shard';
+      s.style.left = (40 + Math.random() * 20) + '%';
+      s.style.top = (30 + Math.random() * 35) + '%';
+      stage.appendChild(s);
+      const dx = (Math.random() - 0.5) * 320;
+      const dy = 120 + Math.random() * 280;
+      const rot = (Math.random() - 0.5) * 520;
+      s.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg)`, opacity: 0 }],
+        { duration: 950 + Math.random() * 400, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'forwards' });
+      setTimeout(() => s.remove(), 1450);
+    }
+  }
+
+  tapP2.addEventListener('click', (e) => {
+    if (p2Hits >= 4) return;
+    unlockAudio();
+    const rect = tapP2.getBoundingClientRect();
+    spawnRipple(tapP2, e.clientX - rect.left, e.clientY - rect.top);
+    p2Hits++; p2Count.textContent = String(p2Hits);
+    breakFill.style.width = (p2Hits * 25) + '%';
+    const cEl = document.getElementById(crackIds[p2Hits - 1]);
+    if (cEl) cEl.classList.add('shown');
+    triggerShake();
+    playTone(105 + p2Hits * 15, 0.3, 'sawtooth', 0.06);
+    if (p2Hits === 2) textP2.innerHTML = '금이 간다.<br>아무도 열어주지 않던 벽이 흔들린다.';
+    else if (p2Hits === 4) {
+      burstShards();
+      imgP2.src = 'part2.png';
+      crackIds.forEach(id => document.getElementById(id).classList.remove('shown'));
+      textP2.innerHTML = '벽 너머로 뜨거운 길이 열렸다.<br>그는 맨발로 돌부리를 밟으며 걸어간다.';
+      hintP2.classList.add('hidden'); breakMeterWrap.classList.add('hidden'); btnP2Next.classList.remove('hidden');
+      playTone(330, 0.7, 'triangle', 0.09);
+    }
+  });
+  btnP2Next.addEventListener('click', () => goScene(3));
+
+  // PART 3A Bricks
+  let bricksPlaced = 0;
+  const brickBtns = Array.from(document.querySelectorAll('.brick-btn'));
+  const brickCount = document.getElementById('brickCount');
+  const hintP3a = document.getElementById('hintP3a');
+  const textP3a = document.getElementById('textP3a');
+  const btnP3aNext = document.getElementById('btnP3aNext');
+  brickBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('placed')) return;
+      unlockAudio();
+      btn.classList.add('placed'); bricksPlaced++; brickCount.textContent = String(bricksPlaced);
+      playTone([261.6, 293.6, 329.6, 392.0, 440.0][idx] || 392, 0.36, 'triangle', 0.08);
+      if (bricksPlaced === 5) {
+        textP3a.innerHTML = '고통은 경험이 되고, 경험은 기술이 되었다.<br>이제 그는 자신의 힘으로 삶을 쌓아 올린다.';
+        hintP3a.classList.add('hidden'); btnP3aNext.classList.remove('hidden');
+      }
+    });
+  });
+  btnP3aNext.addEventListener('click', () => goScene(4));
+
+  // IASO 2 child shoe
+  const btnFitChildShoe = document.getElementById('btnFitChildShoe');
+  const btnIaso2Next = document.getElementById('btnIaso2Next');
+  const iaso2Wash = document.getElementById('iaso2Wash');
+  const textIaso2 = document.getElementById('textIaso2');
+  const subIaso2 = document.getElementById('subIaso2');
+  btnFitChildShoe.addEventListener('click', () => {
+    unlockAudio();
+    iaso2Wash.classList.add('glow');
+    setTimeout(() => iaso2Wash.classList.remove('glow'), 1000);
+    playTone(493.88, 0.6, 'sine', 0.08);
+    textIaso2.innerHTML = '아이의 발은 이제 더 이상 시리지 않았다.<br>그날의 신발은 평생의 온기가 되었다.';
+    subIaso2.innerHTML = '사랑은 그렇게, 한 사람의 작은 손길에서 시작됐다.';
+    btnFitChildShoe.classList.add('hidden'); btnIaso2Next.classList.remove('hidden');
+  });
+  btnIaso2Next.addEventListener('click', () => goScene(6));
+
+  // Meeting 2 give sandals
+  const btnReceiveShoes = document.getElementById('btnReceiveShoes');
+  const btnP3bNext = document.getElementById('btnP3bNext');
+  const iasoWash = document.getElementById('iasoWash');
+  const textP3b = document.getElementById('textP3b');
+  const subP3b = document.getElementById('subP3b');
+  btnReceiveShoes.addEventListener('click', () => {
+    unlockAudio();
+    iasoWash.classList.add('glow');
+    setTimeout(() => iasoWash.classList.remove('glow'), 1100);
+    playTone(523.25, 0.7, 'sine', 0.08);
+    textP3b.innerHTML = '어린 시절 할머니가 자신에게 건넸던 사랑이,<br>이제 테이코스의 발걸음이 되어 이어진다.';
+    subP3b.innerHTML = '테이코스는 다시 걷기 시작했다.';
+    btnReceiveShoes.classList.add('hidden'); btnP3bNext.classList.remove('hidden');
+  });
+  btnP3bNext.addEventListener('click', () => goScene(9));
+
+  // PART 4 Together
+  const btnOpenDoor = document.getElementById('btnOpenDoor');
+  const doorWash = document.getElementById('doorWash');
+  const textP4 = document.getElementById('textP4');
+  const hintP4 = document.getElementById('hintP4');
+  const btnP4Next = document.getElementById('btnP4Next');
+  btnOpenDoor.addEventListener('click', () => {
+    unlockAudio();
+    doorWash.classList.add('glow');
+    playTone(440, 0.6, 'sine', 0.08);
+    setTimeout(() => playTone(554.37, 0.7, 'sine', 0.07), 160);
+    setTimeout(() => playTone(659.25, 0.9, 'sine', 0.08), 320);
+    textP4.innerHTML = '두 사람은 서로를 바라보고,<br>함께 문을 열고 자신들이 선택한 삶으로 들어간다.';
+    btnOpenDoor.classList.add('hidden'); hintP4.classList.add('hidden'); btnP4Next.classList.remove('hidden');
+  });
+  btnP4Next.addEventListener('click', () => goScene(12));
+
+  // Letter saved in localStorage
+  const letterInput = document.getElementById('letterInput');
+  const savedNote = document.getElementById('savedNote');
+  try {
+    const existing = localStorage.getItem('life_shoe_letter');
+    if (existing) letterInput.value = existing;
+  } catch (e) {}
+  let saveTimer = null;
+  letterInput.addEventListener('input', () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem('life_shoe_letter', letterInput.value);
+        savedNote.textContent = letterInput.value.trim() ? '이 기기에 소중히 저장됐어요. 언제든 다시 펼쳐볼 수 있어요.' : '';
+      } catch (e) {}
+    }, 280);
+  });
+
+  // Gorgeous Shareable / Photo-Album Letter PNG card
+  const saveModal = document.getElementById('saveModal');
+  const previewImg = document.getElementById('previewImg');
+  const downloadLink = document.getElementById('downloadLink');
+  document.getElementById('btnCloseSaveModal').addEventListener('click', () => saveModal.classList.remove('open'));
+  saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.classList.remove('open'); });
+
+  function wrapKoreanText(ctx, text, maxWidth) {
+    const paragraphs = text.split('\n');
+    const lines = [];
+    for (const para of paragraphs) {
+      if (!para.trim()) { lines.push(''); continue; }
+      let line = '';
+      for (const ch of para) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+    }
+    return lines;
+  }
+
+  document.getElementById('btnSaveCard').addEventListener('click', () => {
+    const canvas = document.getElementById('exportCanvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.onload = () => {
+      const cw = canvas.width, ch = canvas.height; // 1080 x 1920
+      // Soft cream parchment base
+      ctx.fillStyle = '#f4ecdc';
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Top illustration (part4_together.png) framed cleanly
+      const artH = 920;
+      const imgRatio = img.width / img.height;
+      const targetRatio = cw / artH;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > targetRatio) {
+        sw = img.height * targetRatio; sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetRatio; sy = (img.height - sh) * 0.42;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, artH);
+
+      // Soft parchment blend gradient
+      const grad = ctx.createLinearGradient(0, artH - 180, 0, artH);
+      grad.addColorStop(0, 'rgba(244, 236, 220, 0)');
+      grad.addColorStop(1, 'rgba(244, 236, 220, 1)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, artH - 180, cw, 180);
+
+      // Fine gold outer frame on the letter area
+      ctx.strokeStyle = 'rgba(182, 134, 62, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(56, artH - 10, cw - 112, ch - artH - 46);
+      ctx.strokeStyle = 'rgba(182, 134, 62, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(68, artH + 2, cw - 136, ch - artH - 70);
+
+      // Title & divider
+      ctx.fillStyle = '#8b5e24';
+      ctx.font = '600 58px Hahmlet, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('LIFE — 삶', cw / 2, artH + 86);
+
+      ctx.fillStyle = '#5c4b3a';
+      ctx.font = '400 28px Hahmlet, serif';
+      ctx.fillText('삶은 누군가 열어주는 문이 아니라, 내가 만들어 가는 공간이다.', cw / 2, artH + 138);
+
+      ctx.strokeStyle = 'rgba(182, 134, 62, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(220, artH + 178);
+      ctx.lineTo(cw - 220, artH + 178);
+      ctx.stroke();
+
+      // Letter body
+      const rawLetter = letterInput.value.trim() ||
+        '지금은 힘들어도,\n테이코스와 이아소처럼 스스로의 손으로 걸어가다 보면\n당신 역시 따뜻한 집에 도착하게 될 거예요.\n오늘도 버텨 줘서 고마워.';
+      ctx.fillStyle = '#2d231a';
+      ctx.font = '400 34px Hahmlet, serif';
+      ctx.textAlign = 'left';
+      const lines = wrapKoreanText(ctx, rawLetter, cw - 220).slice(0, 12);
+      let ty = artH + 246;
+      for (const line of lines) {
+        ctx.fillText(line, 110, ty);
+        ty += 52;
+      }
+
+      // Date & gentle footer stamp
+      const now = new Date();
+      const dateStr = now.getFullYear() + '. ' + String(now.getMonth() + 1).padStart(2, '0') + '. ' + String(now.getDate()).padStart(2, '0');
+      ctx.fillStyle = '#8a735b';
+      ctx.font = '400 25px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(dateStr + '  ·  나의 신발에게 보내는 편지', cw / 2, ch - 116);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      previewImg.src = dataUrl;
+      downloadLink.href = dataUrl;
+      saveModal.classList.add('open');
+      savedNote.textContent = '예쁜 편지 카드를 만들었어요!';
+    };
+    img.src = 'part4_together.png';
+  });
+
+  function resetInteractiveStates() {
+    p1Hits = 0; p1Count.textContent = '0'; imgP1.src = 'cover.png';
+    textP1.innerHTML = '한 남자가 거대한 구조물 앞에 서 있다.<br>그는 그것이 문이라고 믿었다.';
+    hintP1.classList.remove('hidden'); btnP1Next.classList.add('hidden');
+
+    p2Hits = 0; p2Count.textContent = '0'; imgP2.src = 'part1.png';
+    breakFill.style.width = '0%'; breakMeterWrap.classList.remove('hidden');
+    crackIds.forEach(id => document.getElementById(id).classList.remove('shown'));
+    textP2.innerHTML = '그는 열쇠를 포기한다.<br>문을 여는 대신, 벽을 무너뜨리기로 한다.';
+    hintP2.classList.remove('hidden'); btnP2Next.classList.add('hidden');
+
+    bricksPlaced = 0; brickCount.textContent = '0';
+    brickBtns.forEach(b => b.classList.remove('placed'));
+    textP3a.innerHTML = '과거 그를 가로막았던 벽돌을<br>이제는 자신의 기술과 노동으로 쌓아 올린다.';
+    hintP3a.classList.remove('hidden'); btnP3aNext.classList.add('hidden');
+
+    iaso2Wash.classList.remove('glow');
+    textIaso2.innerHTML = '기성품이 아닌, 오직 그 아이만을 위한 신발.<br>이아소는 처음으로 발에 꼭 맞는 신발을 신는다.';
+    subIaso2.innerHTML = '버려졌던 아이에게 처음으로 따뜻한 공간과<br>자신을 기다려 주는 가족이 생긴다.';
+    btnFitChildShoe.classList.remove('hidden'); btnIaso2Next.classList.add('hidden');
+
+    iasoWash.classList.remove('glow');
+    textP3b.innerHTML = '이아소는 그의 발 모양과 상처, 앞으로 걸어갈 길을 생각하며<br>오직 테이코스만을 위한 신발을 만든다.';
+    subP3b.innerHTML = '그 신발은 단순한 물건이 아니다.<br>오래전 자신이 받았던 것과 같은 온기다.';
+    btnReceiveShoes.classList.remove('hidden'); btnP3bNext.classList.add('hidden');
+
+    doorWash.classList.remove('glow');
+    textP4.innerHTML = '처음의 거대한 벽과 같은 벽돌로 지은 집.<br>이제 두 사람은 각자의 신발을 신고 같은 문 앞에 선다.';
+    btnOpenDoor.classList.remove('hidden'); hintP4.classList.remove('hidden'); btnP4Next.classList.add('hidden');
+  }
+
+  document.getElementById('btnReplay').addEventListener('click', () => {
+    resetInteractiveStates();
+    goScene(0);
+  });
+})();
+</script>
+</body>
+</html>
