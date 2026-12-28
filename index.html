@@ -189,6 +189,55 @@ html, body {
 .brick-btn { min-height: 52px; border-radius: 8px; border: 1.5px dashed rgba(246,239,226,0.42); background: rgba(17,25,34,0.52); color: var(--ink-soft); font-family: "Hahmlet", serif; font-size: 12px; cursor: pointer; transition: all 0.28s var(--ease-cinema); }
 .brick-btn.placed { border-style: solid; border-color: rgba(240,202,125,0.75); background: linear-gradient(180deg,#cf7a52 0%,#9f5232 100%); color: #fff8ed; box-shadow: 0 4px 14px rgba(159,82,50,0.5); transform: translateY(-2px); }
 
+/* Visual stacking mini brick wall above the 5 buttons */
+.brick-wall-stage {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(12, 18, 26, 0.42);
+  border: 1px solid rgba(246, 239, 226, 0.16);
+  overflow: hidden;
+}
+.brick-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  width: 100%;
+}
+.built-brick {
+  height: 28px;
+  border-radius: 4px;
+  border: 1px solid rgba(246, 232, 194, 0.55);
+  background: linear-gradient(180deg, #d9885c 0%, #9f5232 100%);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,235,205,0.45);
+  color: #fff6e8;
+  font-family: "Hahmlet", serif;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: brickDrop 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+}
+.built-brick.ivory {
+  background: linear-gradient(180deg, #e7dcc7 0%, #bba78b 100%);
+  color: #36291e;
+}
+.built-brick.row1 { width: 29%; }
+.built-brick.row2 { width: 34%; }
+@keyframes brickDrop {
+  0%   { transform: translateY(-42px) scale(1.06); opacity: 0; }
+  72%  { transform: translateY(3px) scale(0.98); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
 .key-circle {
   width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--gold-bright);
   background: rgba(20,28,36,0.72); color: var(--gold-bright); font-size: 28px; cursor: pointer;
@@ -305,6 +354,10 @@ html, body {
       <div class="panel">
         <span class="chapter-tag">PART 3 · 벽을 만드는 사람</span>
         <div class="narration" id="textP3a">과거 그를 가로막았던 벽돌을<br>이제는 자신의 기술과 노동으로 쌓아 올린다.</div>
+        <div class="brick-wall-stage" id="brickWallStage" aria-label="쌓아 올린 벽돌">
+          <div class="brick-row" id="brickRow1"></div>
+          <div class="brick-row" id="brickRow2"></div>
+        </div>
         <div class="brick-slots" id="brickSlots">
           <button type="button" class="brick-btn">고통</button>
           <button type="button" class="brick-btn">경험</button>
@@ -743,9 +796,11 @@ html, body {
   });
   btnP2Next.addEventListener('click', () => goScene(3));
 
-  // PART 3A Bricks
+  // PART 3A Bricks — visually drops & stacks real paper bricks into 2 rows (3 base + 2 top)
   let bricksPlaced = 0;
   const brickBtns = Array.from(document.querySelectorAll('.brick-btn'));
+  const brickRow1 = document.getElementById('brickRow1');
+  const brickRow2 = document.getElementById('brickRow2');
   const brickCount = document.getElementById('brickCount');
   const hintP3a = document.getElementById('hintP3a');
   const textP3a = document.getElementById('textP3a');
@@ -755,6 +810,11 @@ html, body {
       if (btn.classList.contains('placed')) return;
       unlockAudio();
       btn.classList.add('placed'); bricksPlaced++; brickCount.textContent = String(bricksPlaced);
+      const b = document.createElement('div');
+      const isTop = bricksPlaced > 3;
+      b.className = 'built-brick ' + (isTop ? 'row2' : 'row1') + (bricksPlaced % 2 === 0 ? ' ivory' : '');
+      b.textContent = btn.textContent.trim();
+      (isTop ? brickRow2 : brickRow1).appendChild(b);
       playTone([261.6, 293.6, 329.6, 392.0, 440.0][idx] || 392, 0.36, 'triangle', 0.08);
       if (bricksPlaced === 5) {
         textP3a.innerHTML = '고통은 경험이 되고, 경험은 기술이 되었다.<br>이제 그는 자신의 힘으로 삶을 쌓아 올린다.';
@@ -978,6 +1038,7 @@ html, body {
 
     bricksPlaced = 0; brickCount.textContent = '0';
     brickBtns.forEach(b => b.classList.remove('placed'));
+    brickRow1.innerHTML = ''; brickRow2.innerHTML = '';
     textP3a.innerHTML = '과거 그를 가로막았던 벽돌을<br>이제는 자신의 기술과 노동으로 쌓아 올린다.';
     hintP3a.classList.remove('hidden'); btnP3aNext.classList.add('hidden');
 
