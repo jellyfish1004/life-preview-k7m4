@@ -130,8 +130,12 @@ html, body {
 .hud-top button:active { transform: scale(0.94); }
 
 .progress-dots { display: flex; align-items: center; gap: 4px; pointer-events: auto; }
-.dot { width: 5px; height: 5px; border-radius: 999px; background: rgba(246,239,226,0.30); transition: all 0.35s var(--ease-cinema); cursor: pointer; border: none; padding: 0; }
-.dot.active { width: 16px; background: var(--gold-bright); }
+.hud-top button.dot {
+  min-width: 0; min-height: 0; width: 5px; height: 5px; padding: 0;
+  border-radius: 999px; border: none; background: rgba(246,239,226,0.32);
+  transition: all 0.35s var(--ease-cinema); cursor: pointer;
+}
+.hud-top button.dot.active { width: 16px; background: var(--gold-bright); }
 
 .panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; padding: 20px 20px calc(env(safe-area-inset-bottom) + 22px); display: flex; flex-direction: column; gap: 12px; }
 .chapter-tag { font-family: "Hahmlet", serif; font-size: 12px; letter-spacing: 0.12em; color: var(--gold-bright); }
@@ -276,6 +280,7 @@ html, body {
     <!-- 2: PART 2 -->
     <section class="scene" data-scene="2">
       <img class="scene-img drift-slow" id="imgP2" src="part1.png" alt="열쇠를 포기하고 벽을 무너뜨리는 순간">
+      <img class="scene-img drift-warm" id="imgP2Break" src="part2.png" alt="벽이 무너지고 열린 뜨거운 맨발의 길" style="opacity:0; transition: opacity 1.1s var(--ease-cinema); pointer-events:none;">
       <svg class="crack-svg" id="crackSvg" viewBox="0 0 360 640" preserveAspectRatio="none">
         <path class="crack-line" id="c1" d="M180 120 L168 188 L192 246 L176 310"/>
         <path class="crack-line" id="c2" d="M168 188 L112 224 L84 268"/>
@@ -431,14 +436,18 @@ html, body {
           <div class="epilogue-quote-box">때로는 한 걸음조차 내딛기 어려운 날이 있습니다.
 그래도 괜찮습니다.
 
-언젠가 당신에게도
-다시 걸어갈 수 있는 신발 한 켤레가 찾아오기를.
+하지만 그 벽을 무너뜨리는 첫 번째 손길은
+언제나 당신의 것입니다.
 
-그리고 당신 역시
-누군가에게 그런 신발이 되어주기를.</div>
+두려움을 딛고 스스로 길을 내는 그 위에,
+언젠가 다시 걸어갈 수 있는 신발 한 켤레도 찾아오기를.
+그리고 당신 역시 누군가에게 그런 신발이 되어주기를.</div>
 
-          <label class="reflect-label" for="letterInput">당신에게 ‘신발’의 역할을 해 주는 존재가 있다면 그에게 편지를 써 보세요.
-없다면, 스스로에게 그 신발이 되어 주겠다고 편지를 써 보세요.</label>
+          <label class="reflect-label" for="wallInput">1. 지금 당신이 스스로 무너뜨리고 싶은 ‘벽’은 무엇인가요?</label>
+          <textarea class="letter-input" id="wallInput" style="min-height:60px;" placeholder="예: 열리지 않는 문인 줄만 알았던 현실, 두려워서 멈춰 있던 시작…"></textarea>
+
+          <label class="reflect-label" for="letterInput">2. 벽을 건널 용기를 준 ‘신발’ 같은 존재가 있다면 그에게,
+없다면 스스로에게 그 첫 걸음을 응원하는 편지를 써 보세요.</label>
           <textarea class="letter-input" id="letterInput" placeholder="예: 고마웠어, 다시 걸을 수 있게 곁을 지켜 줘서…&#10;또는: 오늘도 버텨 준 나에게, 이제는 내가 너의 신발이 되어 줄게."></textarea>
           <div class="saved-note" id="savedNote"></div>
 
@@ -674,8 +683,9 @@ html, body {
       void imgP1.offsetWidth;
       imgP1.classList.add('twist-reveal');
       textP1.innerHTML = '아무리 두드려도 열쇠 구멍은 나타나지 않았다.<br>그제야 그는 깨달았다.<br><br>자신이 문이라고 믿었던 것은 문이 아니었다.<br><strong>그것은 벽이었다.</strong>';
-      hintP1.classList.add('hidden'); btnP1Next.classList.remove('hidden');
+      hintP1.classList.add('hidden');
       playTone(196, 1.1, 'sine', 0.09);
+      setTimeout(() => { if (p1Hits === 3) btnP1Next.classList.remove('hidden'); }, 900);
     }
   });
   btnP1Next.addEventListener('click', () => goScene(2));
@@ -684,6 +694,7 @@ html, body {
   let p2Hits = 0;
   const tapP2 = document.getElementById('tapP2');
   const imgP2 = document.getElementById('imgP2');
+  const imgP2Break = document.getElementById('imgP2Break');
   const textP2 = document.getElementById('textP2');
   const hintP2 = document.getElementById('hintP2');
   const p2Count = document.getElementById('p2Count');
@@ -722,11 +733,12 @@ html, body {
     if (p2Hits === 2) textP2.innerHTML = '금이 간다.<br>아무도 열어주지 않던 벽이 흔들린다.';
     else if (p2Hits === 4) {
       burstShards();
-      imgP2.src = 'part2.png';
+      imgP2Break.style.opacity = '1';
       crackIds.forEach(id => document.getElementById(id).classList.remove('shown'));
-      textP2.innerHTML = '벽 너머로 뜨거운 길이 열렸다.<br>그는 맨발로 돌부리를 밟으며 걸어간다.';
-      hintP2.classList.add('hidden'); breakMeterWrap.classList.add('hidden'); btnP2Next.classList.remove('hidden');
+      textP2.innerHTML = '아무도 열어주지 않던 벽을, 그는 <strong>스스로의 손으로</strong> 무너뜨렸다.<br>뜨거운 맨발의 길 위로, 처음으로 <strong>자신만의 길</strong>이 열렸다.';
+      hintP2.classList.add('hidden'); breakMeterWrap.classList.add('hidden');
       playTone(330, 0.7, 'triangle', 0.09);
+      setTimeout(() => { if (p2Hits === 4) btnP2Next.classList.remove('hidden'); }, 1200);
     }
   });
   btnP2Next.addEventListener('click', () => goScene(3));
@@ -813,23 +825,29 @@ html, body {
     goScene(12);
   });
 
-  // Letter saved in localStorage
+  // Wall note + Letter saved in separate localStorage keys
+  const wallInput = document.getElementById('wallInput');
   const letterInput = document.getElementById('letterInput');
   const savedNote = document.getElementById('savedNote');
   try {
+    const existingWall = localStorage.getItem('life_wall_note');
+    if (existingWall) wallInput.value = existingWall;
     const existing = localStorage.getItem('life_shoe_letter');
     if (existing) letterInput.value = existing;
   } catch (e) {}
   let saveTimer = null;
-  letterInput.addEventListener('input', () => {
+  function scheduleNoteSave(el, key) {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
-        localStorage.setItem('life_shoe_letter', letterInput.value);
-        savedNote.textContent = letterInput.value.trim() ? '이 기기에 소중히 저장됐어요. 언제든 다시 펼쳐볼 수 있어요.' : '';
+        localStorage.setItem(key, el.value);
+        savedNote.textContent = (wallInput.value.trim() || letterInput.value.trim())
+          ? '이 기기에 소중히 저장됐어요. 언제든 다시 펼쳐볼 수 있어요.' : '';
       } catch (e) {}
     }, 280);
-  });
+  }
+  wallInput.addEventListener('input', () => scheduleNoteSave(wallInput, 'life_wall_note'));
+  letterInput.addEventListener('input', () => scheduleNoteSave(letterInput, 'life_shoe_letter'));
 
   // Gorgeous Shareable / Photo-Album Letter PNG card
   const saveModal = document.getElementById('saveModal');
@@ -918,7 +936,7 @@ html, body {
 
       // Letter body
       const rawLetter = letterInput.value.trim() ||
-        '때로는 한 걸음조차 내딛기 어려운 날이 있습니다.\n그래도 괜찮습니다.\n\n언젠가 당신에게도 다시 걸어갈 수 있는\n신발 한 켤레가 찾아오기를.\n그리고 당신 역시 누군가에게 그런 신발이 되어주기를.';
+        '그 벽을 무너뜨리는 첫 번째 손길은 언제나 나의 것입니다.\n두려움을 딛고 스스로 길을 내는 그 위에,\n다시 걸어갈 수 있는 신발 한 켤레도 찾아오기를.\n오늘도 한 걸음 내딛는 나를 응원해.';
       ctx.fillStyle = '#2d231a';
       ctx.font = '400 34px Hahmlet, serif';
       ctx.textAlign = 'left';
@@ -952,6 +970,7 @@ html, body {
     hintP1.classList.remove('hidden'); btnP1Next.classList.add('hidden');
 
     p2Hits = 0; p2Count.textContent = '0'; imgP2.src = 'part1.png';
+    imgP2Break.style.opacity = '0';
     breakFill.style.width = '0%'; breakMeterWrap.classList.remove('hidden');
     crackIds.forEach(id => document.getElementById(id).classList.remove('shown'));
     textP2.innerHTML = '그는 열쇠를 포기한다.<br>문을 여는 대신, 벽을 무너뜨리기로 한다.';
